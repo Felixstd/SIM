@@ -1042,9 +1042,9 @@ subroutine ViscousCoeff_method2(utp,vtp)
                                                    ! computing some variables 
 
                   if (non_normal .eq. 1) then 
-                     gamma_over_d = gamma_kt/(dilat_coef(i,j)+1e-20)
+                     gamma_over_d = gamma_kt/(dilat_coef_node+smallNbr)
 
-                     phi_macro = phi_micro(i,j) + delta_d(i,j)
+                     phi_macro = phi_micro_node + delta_d_node
                      mu = sin(phi_macro)
 
                   else 
