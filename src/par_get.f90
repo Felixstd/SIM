@@ -97,6 +97,7 @@
       non_normal = 1
       friction   = 'constant'
       dilatation = 'constant'
+      regularization_visc = 'tanh'
 
 !------------------------------------------------------------------------
 !     set run parameters (dynamic - thermodynamic - options - domain)
@@ -403,7 +404,7 @@ subroutine read_namelist
            adv_scheme, AirTemp, OcnTemp, Wind, RampupWind,      &
            RampupForcing, Current, Periodic_x, Periodic_y,      &
            ideal, Rheology, IMEX, BDF, visc_method, solver,            &
-           BasalStress, friction, dilatation, post_def
+           BasalStress, friction, dilatation, post_def, regularization_visc
 
       namelist /numerical_param_nml/ &
            Deltat, gamma_nl, NLmax, OLmax, Nsub

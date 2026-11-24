@@ -17,6 +17,7 @@
                 BndyCond,       &
                 linearization,  &
                 regularization, &
+                regularization_visc, &
                 ini_guess,      &
                 AirTemp,        &
                 OcnTemp,        &
@@ -62,6 +63,7 @@
       common/options/           &
                 linearization,  & ! Tremblay, Zhang
                 regularization, & ! tanh, Kreyscher
+                regularization_visc, &
                 ini_guess,      & ! freedrift, previous time step
                 Jac_finite_diff,&
                 Dam_correction ,&   ! Choice of MEB stress correction: standard, specified
