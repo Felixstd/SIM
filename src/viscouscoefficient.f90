@@ -648,13 +648,36 @@ subroutine ViscousCoeff_method2(utp,vtp)
                   
                   endif
                   
-
-                  etamaxTD  = zetamax * min(eta  / (ABS(zeta) + smallNbr), 1d0)
-                  zetamaxTD = zetamax * min(zeta / (ABS(eta) + smallNbr), 1d0 )
+                  
+                  if (regularization_visc .eq. 'tanh') then 
+                     etamaxTD  = zetamax * tanh(eta  / (ABS(zeta) + smallNbr))
+                     ! min(eta  / (ABS(zeta) + smallNbr), 1d0)
+                     zetamaxTD = zetamax * tanh(zeta  / (ABS(eta) + smallNbr))
 
                   
-                  zetaC(i,j) = min(zeta, zetamaxTD)
-                  etaC (i,j) = min( eta,  etamaxTD)
+                  elseif (regularization_visc .eq. 'min') then
+
+                     etamaxTD  = zetamax * min(eta  / (ABS(zeta) + smallNbr), 1d0)
+                     zetamaxTD = zetamax * min(zeta / (ABS(eta) + smallNbr), 1d0 )
+                  endif
+
+                  
+                  if (regularization_visc .eq. 'tanh') then 
+                     
+                     zetaC(i,j) = zetamaxTD*tanh(zeta/(zetamaxTD+smallNbr))
+                     etaC (i,j) = etamaxTD*tanh(eta/(etamaxTD+smallNbr))
+
+                  elseif (regularization_visc .eq. 'visc_div') then 
+
+                     zetaC(i,j) = zetamax
+                     etaC (i,j) = min(eta, zetamax)
+
+                  elseif (regularization_visc .eq. 'min') then
+                     
+                     zetaC(i,j) = min(zeta, zetamaxTD)
+                     etaC (i,j) = min( eta,  etamaxTD)
+
+                  endif
 
                                          
                   P(i,j) = ( Pp(i,j)*( 1d0 - repl_press )             &     
@@ -666,7 +689,15 @@ subroutine ViscousCoeff_method2(utp,vtp)
                   etapr = -(mu/gamma_kt)*(x-Tens) * sqrt(1d0 + x) * P(i,j)/(1-Tens)     &    
                          / sqrt(eII**2d0 + smallNbr**2d0)   
 
-                  etapr = MIN( etapr, etamaxTD )    
+                  if (regularization_visc .eq. 'visc_div') then 
+
+                     etapr = min(zetamax, etapr)
+
+                  else
+                  
+                     etapr = MIN( etapr, etamaxTD )    
+
+                  endif  
 
                   etaC(i,j) =  repl_press * etapr          &        
                               + etaC(i,j) * ( 1d0 - repl_press )
@@ -1101,8 +1132,22 @@ subroutine ViscousCoeff_method2(utp,vtp)
                   etamaxTD  = zetamax * min(eta  / (ABS(zeta) + smallNbr), 1d0)
                   zetamaxTD = zetamax * min(zeta / (ABS(eta) + smallNbr), 1d0 )
 
+                  if (regularization_visc .eq. 'tanh') then 
+                     zetaB      = zetamaxTD*tanh(zeta/(zetamaxTD+smallNbr))
+                     etaB (i,j) = etamaxTD*tanh(eta/(etamaxTD+smallNbr))
 
-                  etaB (i,j) = min( eta,  etamaxTD)
+
+                  elseif (regularization_visc .eq. 'visc_div') then 
+
+                     ! etaB (i,j) = zetamax * tanh(eta/zetamax)
+                     etaB(i,j)  = min(zetamax, eta)
+                     zetaB = zetamax
+
+
+                  elseif (regularization_visc .eq. 'min') then
+                     zetaB      = min(zeta, zetamaxTD)
+                     etaB (i,j) = min( eta,  etamaxTD)
+                  endif
 
                                          
                   pnode = ( pnode*( 1d0 - repl_press )             &     
@@ -1114,8 +1159,16 @@ subroutine ViscousCoeff_method2(utp,vtp)
                   etapr = -(mu/gamma_kt)*(x-Tens) * sqrt(1d0 + x) * pnode/(1-Tens)     &    
                          / sqrt(eII**2d0 + smallNbr**2d0)   
 
-                  etapr = MIN( etapr, etamaxTD )    
+                  if (regularization_visc .eq. 'visc_div') then 
 
+                     etapr = min(zetamax, etapr)
+
+                  else
+                  
+                     etapr = MIN( etapr, etamaxTD )    
+
+                  endif
+                  
                   etaB(i,j) =  repl_press * etapr          &        
                               + etaB(i,j) * ( 1d0 - repl_press )
                    
