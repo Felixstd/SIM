@@ -434,7 +434,7 @@ subroutine ViscousCoeff_method2(utp,vtp)
   double precision dilat_coef_node, phi_micro_node, delta_d_node
   double precision eII, eI, x, l, phi_macro, mu
   double precision gamma_over_d, gamma_over_d_2
-  double precision etamaxTD, zetamaxTD, zeta, eta, smallNbr, etapr
+  double precision etamaxTD, zetamaxTD, zeta, eta, zetaB, smallNbr, etapr
   
   denomin = 2d-09 ! Hibler, 1979
   smallNbr = 1e-20
@@ -1129,8 +1129,17 @@ subroutine ViscousCoeff_method2(utp,vtp)
                   endif
                   
 
-                  etamaxTD  = zetamax * min(eta  / (ABS(zeta) + smallNbr), 1d0)
-                  zetamaxTD = zetamax * min(zeta / (ABS(eta) + smallNbr), 1d0 )
+                  if (regularization_visc .eq. 'tanh') then 
+                     etamaxTD  = zetamax * tanh(eta  / (ABS(zeta) + smallNbr))
+                     ! min(eta  / (ABS(zeta) + smallNbr), 1d0)
+                     zetamaxTD = zetamax * tanh(zeta  / (ABS(eta) + smallNbr))
+
+                  
+                  elseif (regularization_visc .eq. 'min') then
+
+                     etamaxTD  = zetamax * min(eta  / (ABS(zeta) + smallNbr), 1d0)
+                     zetamaxTD = zetamax * min(zeta / (ABS(eta) + smallNbr), 1d0 )
+                  endif
 
                   if (regularization_visc .eq. 'tanh') then 
                      zetaB      = zetamaxTD*tanh(zeta/(zetamaxTD+smallNbr))
@@ -1151,7 +1160,7 @@ subroutine ViscousCoeff_method2(utp,vtp)
 
                                          
                   pnode = ( pnode*( 1d0 - repl_press )             &     
-                           + zetaC(i,j) * eI * repl_press             &         
+                           + zetaB * eI * repl_press             &         
                            / SIGN(ABS(x+cyc) + smallNbr, x+cyc ) )    &                  
                            * ( 1d0 - Tens )                                            
                                                                          
