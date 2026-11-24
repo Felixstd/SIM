@@ -692,7 +692,7 @@ subroutine ViscousCoeff_method2(utp,vtp)
                   P(i,j) = ( Pp(i,j)*( 1d0 - repl_press )             &     
                            + zetaC(i,j) * eI * repl_press             &         
                            / SIGN(ABS(x+cyc) + smallNbr, x+cyc ) )    &                  
-                           * ( 1d0 - Tens )                                            
+                            * cyc                                         
                                                                          
                       
                   etapr = -(mu/gamma_kt)*(x-Tens) * sqrt(1d0 + x) * P(i,j)/(1-Tens)     &    
@@ -1171,7 +1171,7 @@ subroutine ViscousCoeff_method2(utp,vtp)
                   pnode = ( pnode*( 1d0 - repl_press )             &     
                            + zetaB * eI * repl_press             &         
                            / SIGN(ABS(x+cyc) + smallNbr, x+cyc ) )    &                  
-                           * ( 1d0 - Tens )                                            
+                           * cyc                                        
                                                                          
                       
                   etapr = -(mu/gamma_kt)*(x-Tens) * sqrt(1d0 + x) * pnode/(1-Tens)     &    
