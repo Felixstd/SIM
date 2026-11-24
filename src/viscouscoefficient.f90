@@ -1125,7 +1125,7 @@ subroutine ViscousCoeff_method2(utp,vtp)
                      zeta = (x + cyc) * pnode &
                         / SIGN( SQRT(eI*eI+smallNbr**2d0), eI)
 
-                     eta = -(mu/(2*gamma_kt))*(x-Tens) * SQRT(1d0+x) * pnode &
+                     eta = -(mu/(gamma_kt))*(x-Tens) * SQRT(1d0+x) * pnode &
                           / sqrt(eII**2d0 + smallNbr**2d0)
 
                   else
