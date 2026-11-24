@@ -21,7 +21,7 @@
       integer i, j
 
 
-      if ( Rheology .ne. 2) then
+      if ( Rheology .eq. 1) then
 
          do i = 1, nx
             do j = 1, ny
@@ -30,6 +30,18 @@
                   Pp(i,j) = Pp(i,j) / 2d0
                   Pt(i,j) = Tens * h(i,j) * dexp(-C * ( 1d0 - A(i,j) ) )  
                   Pt(i,j) = Pt(i,j) / 2.0d0 
+               endif
+            enddo
+         enddo
+
+      elseif (Rheology .eq. 4) then 
+         
+         do i = 1, nx
+            do j = 1, ny
+               print*,'here'
+               if (maskC(i,j) .eq. 1) then
+                  Pp(i,j) = Pstar * h(i,j) * dexp(-C * ( 1d0 - A(i,j) ) )
+                  Pt(i,j) = 0d0
                endif
             enddo
          enddo
