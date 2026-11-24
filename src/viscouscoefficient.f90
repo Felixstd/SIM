@@ -476,6 +476,15 @@ subroutine ViscousCoeff_method2(utp,vtp)
      dvdx       = 0d0
      pnode      = 0d0
 
+     if (rheo .eq. 4) then 
+         dilat_coef_node = 0d0 
+         phi_micro_node  = 0d0
+         delta_d_node    = 0d0
+         zetab           = 0d0
+         etamaxTD        = 0d0
+         zetamaxTD       = 0d0
+     endif
+
 
      if (peri .ne. 0) call periodicBC(utp,vtp)    
      
