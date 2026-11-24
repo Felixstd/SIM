@@ -20,7 +20,7 @@ subroutine ini_get (restart, expno_r, restart_date)
 
     integer, intent(in) :: restart, expno_r
     integer :: i, j, k, year, month, day, hour, minute
-    integer :: lbx, ubx
+    integer :: lbx, ubx, ny_top
     TYPE(datetime_type), intent(in) :: restart_date
 
     year = restart_date%year
@@ -36,8 +36,11 @@ subroutine ini_get (restart, expno_r, restart_date)
     if ( restart .eq. 0 ) then
 
        if (uniaxial) then
-          lbx = (nx/5) + 1
-          ubx = nx - (nx/5)
+
+          ny_top = ny - 100d0/(Deltax/1d3)
+          lbx = 200d0/(Deltax/1e3)+1
+          ubx = nx - 200d0/(Deltax/1e3)
+
        endif
 
        do i = 0, nx+1
@@ -63,8 +66,8 @@ subroutine ini_get (restart, expno_r, restart_date)
              if (uniaxial) then
                 if (i .lt. lbx .or. i .gt. ubx) h(i,j) = 0d0
                 if (i .lt. lbx .or. i .gt. ubx) A(i,j) = 0d0
-                if (j .gt. ny) h(i,j) = 0d0
-                if (j .gt. ny) A(i,j) = 0d0
+                if (j .gt. ny_top) h(i,j) = 0d0
+                if (j .gt. ny_top) A(i,j) = 0d0
              endif
 
              Pp(i,j) = 0d0
