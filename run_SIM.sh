@@ -6,6 +6,7 @@ set -e
 # Define variables
 EXPNO=$1
 INPUT_FILE=$2
+DESCRIPTION=$3
 TARGET_DIR="Experiments/$EXPNO"
 SOURCE_FILE="namelist"   # Change this to your source file name
 EXECUTABLE="zoupa"
@@ -46,7 +47,7 @@ mkdir -p "$TARGET_DIR"
 cp "$SOURCE_FILE" "$TARGET_DIR/"
 
 #Step 4: logging the experiment 
-sh log_experiment.sh $SOURCE_FILE $INPUT_FILE ''
+sh log_experiment.sh $SOURCE_FILE $INPUT_FILE $DESCRIPTION
 
 # Step 4: Run the model
 nohup ./"$EXECUTABLE" < $INPUT_FILE > "$POST_FILE" &
