@@ -131,25 +131,32 @@
          close(21)
          
       elseif ( Wind .eq. 'specified' ) then
-         
-         wspeed = 10.0d0
-         Tramp=6d0*3600d0
 
-         if (RampupWind) then
+         ! Wind speed: same logic in all three cases except the non-uniaxial default
+         if (uniaxial) then
+            wspeed = wspeed_uniaxial
+
+         else if (RampupForcing) then
+            wspeed = 14.0d0
+
+         else
             wspeed = 10.0d0
-            Tramp = 6d0*3600d0
-            rampfactor=1d0-exp(-1d0*tstep*Deltat/Tramp)
+
+         endif
+
+         ! Ramp factor
+         if (RampupWind) then
+            Tramp = 5d0*3600d0
+            rampfactor = 1d0 - exp(-1d0*tstep*Deltat/Tramp)
 
          elseif (RampupForcing) then
-            wspeed = 14.0d0
             Tramp = 0.3d0/3.6d3  ! Rate of forcing increase, in N/m2 per hour
             rampfactor = (Tramp * (milli*1d-3 + 1d0*second + &
                                   6.0d1*minute + 3.6d3*hour + &
                                   8.64d4*(day-1d0))  / Cda   )**0.5d0 / wspeed
             rampfactor = min(rampfactor, 1d0)                        
          else
-            wspeed = 10.0d0
-            rampfactor=1d0
+            rampfactor = 1d0
          endif
 
          print *, 'Specified uair(m/s) =', tstep, rampfactor*wspeed
