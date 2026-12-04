@@ -141,6 +141,7 @@
       Buoys      = 'Daily'           ! Buoy traj: 'Track' or 'Daily'
       Current    = 'specified'       ! clim, specified
       Wind       = '6hours'          ! 6hours, clim, specified
+      wspeed_uniaxial = 4d0
       RampupWind  = .false.          ! smooth increase in surface wind
       RampupForcing = .false.        ! smooth increase in surface wind forcing
       AirTemp    = 'MonthlyMean'     ! MonthlyMean, specified (-10C)
@@ -411,7 +412,7 @@ subroutine read_namelist
 
       namelist /phys_param_nml/ &
            Pstar, C, e_ratio, k1, k2, rhoair, rhoice, rhowater, &
-           Cdair, Cdwater, f, Tens, phi_prime, delta_c, mu_0, &
+           Cdair, Cdwater, f, wspeed_uniaxial, Tens, phi_prime, delta_c, mu_0, &
            mu_inf, I0, alpha_reg, repl_press, non_normal
 
       filename = 'namelist'
