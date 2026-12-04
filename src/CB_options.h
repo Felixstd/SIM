@@ -11,7 +11,9 @@
                 RampupForcing,  &
                 ideal,          &
                 runoff,         &
-                post_def
+                post_def,       &
+                water_bands,    &
+                ice_bands
 
       character(LEN=20)         &
                 BndyCond,       &
@@ -57,8 +59,10 @@
                 BDF,            & ! 0: standard, 1: Backward diff formula (2nd order)
                 visc_method,    & ! choice of calc of visc coeff
                 startdate,      & ! starting date
-                enddate,        &  ! end date
-                post_def
+                enddate,        & ! end date
+                post_def,       & ! posting invariants 
+                water_bands,    & ! adding columns of water for uniaxial
+                ice_bands         ! adding columns of ice for uniaxial
 
       common/options/           &
                 linearization,  & ! Tremblay, Zhang

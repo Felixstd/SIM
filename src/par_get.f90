@@ -149,6 +149,10 @@
       calc_month_mean = .false.      ! to calc monthly mean fields
       runoff     = .false.
       post_def   = .false.
+      water_bands = .false.
+      ice_bands  = .false.
+
+      
         
 !------------------------------------------------------------------------
 !     Grid parameters: depending on resolution
@@ -405,7 +409,8 @@ subroutine read_namelist
            adv_scheme, AirTemp, OcnTemp, Wind, RampupWind,      &
            RampupForcing, Current, Periodic_x, Periodic_y,      &
            ideal, Rheology, IMEX, BDF, visc_method, solver,            &
-           BasalStress, friction, dilatation, post_def, regularization_visc
+           BasalStress, friction, dilatation, post_def, regularization_visc,& 
+           water_bands, ice_bands
 
       namelist /numerical_param_nml/ &
            Deltat, gamma_nl, NLmax, OLmax, Nsub
