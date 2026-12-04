@@ -63,11 +63,16 @@ subroutine ini_get (restart, expno_r, restart_date)
              endif
 
 !     Uniaxial loading experiment: set bands of open water at the top and sides
-             if (uniaxial) then
+             if (uniaxial .and. water_bands) then
                 if (i .lt. lbx .or. i .gt. ubx) h(i,j) = 0d0
                 if (i .lt. lbx .or. i .gt. ubx) A(i,j) = 0d0
                 if (j .gt. ny_top) h(i,j) = 0d0
                 if (j .gt. ny_top) A(i,j) = 0d0
+            elseif (uniaxial .and. ice_bands .and. .not. water_bands) then
+                if (i .lt. lbx .or. i .gt. ubx) h(i,j) = 0.5d0
+                if (i .lt. lbx .or. i .gt. ubx) A(i,j) = 0.5d0
+                if (j .gt. ny_top) h(i,j) = 0.5d0
+                if (j .gt. ny_top) A(i,j) = 0.5d0
              endif
 
              Pp(i,j) = 0d0
