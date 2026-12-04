@@ -105,9 +105,9 @@ subroutine ViscousCoeff_method1(utp,vtp)
   integer i, j, rheo, peri
 
   double precision dudx, dvdy, dudy, dvdx, deno, denoT, denomin
-  double precision eII, eI, x, l, phi_macro, mu
-  double precision gamma_over_d, gamma_over_d_2
-  double precision etamaxTD, zetamaxTD, zeta, eta, smallNbr, etapr
+  double precision eII, eI, x, l, lsqr, phi_macro
+  double precision gamma_over_d, gamma_over_d_2, gamma_kt_ij, gamma_over_d_ij, mu_ij
+  double precision etamaxTD, zetamaxTD, zeta, eta, smallNbr, etapr, zetamax_ij
   double precision utp(0:nx+2,0:ny+2), vtp(0:nx+2,0:ny+2)
 
   denomin = 2d-09 ! Hibler, 1979
@@ -148,6 +148,18 @@ subroutine ViscousCoeff_method1(utp,vtp)
      dvdy       = 0d0
      dudy       = 0d0
      dvdx       = 0d0
+
+     if (rheo .eq. 4) then 
+         etamaxTD        = 0d0
+         zetamaxTD       = 0d0
+         gamma_over_d    = 0d0
+         gamma_over_d_2  = 0d0
+         gamma_kt_ij     = 0d0 
+         gamma_over_d_ij = 0d0
+         mu_ij           = 0d0
+         lsqr            = 0d0
+         l               = 0d0
+     endif
 
 
      
@@ -267,18 +279,21 @@ subroutine ViscousCoeff_method1(utp,vtp)
                   ! Adding a small constant for numerical reasons, TBC
 
                   if (non_normal .eq. 1) then 
-                     gamma_over_d = gamma_kt/(dilat_coef(i,j)+1e-20)
-                     phi_macro = phi_micro(i,j) + delta_d(i,j)
-                     mu = sin(phi_macro)
 
-                  else 
+                     gamma_kt_ij     = gamma_kt
+                     gamma_over_d_ij = gamma_kt/(dilat_coef(i,j)+1d-20)
+                     phi_macro       = phi_micro(i,j) + delta_d(i,j)
+                     mu_ij           = sin(phi_macro)
 
-                     gamma_over_d = 1d0
-                     mu = 1d0
+                  else
+                     gamma_kt_ij = 1d0
+                     gamma_over_d_ij = 1d0
+                     mu_ij = 1d0
 
                   endif 
+
                   
-                  gamma_over_d_2 = gamma_over_d**2d0
+                  gamma_over_d_2 = gamma_over_d_ij**2d0
 
                   ! Computing shear 
                   eII = sqrt(( dudx - dvdy )**2d0 &  
@@ -309,7 +324,7 @@ subroutine ViscousCoeff_method1(utp,vtp)
                      zeta = (x + cyc) * Pp(i,j) &
                         / SIGN( SQRT(eI*eI+smallNbr**2d0), eI)
 
-                     eta = -(mu/(2*gamma_kt))*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
+                     eta = -(mu_ij/(gamma_kt_ij))*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
                           / sqrt(eII**2d0 + smallNbr**2d0)
 
                   else
