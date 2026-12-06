@@ -71,6 +71,14 @@
               year, month, day, hour, minute, expno
          open (15, file = filename, status = 'unknown')
 
+         write (filename,'("output/vair",i4.4,"_",i2.2,"_",i2.2,"_",i2.2,"_",i2.2,".",i2.2)') &
+              year, month, day, hour, minute, expno
+         open (16, file = filename, status = 'unknown')
+         
+         write (filename,'("output/uair",i4.4,"_",i2.2,"_",i2.2,"_",i2.2,"_",i2.2,".",i2.2)') &
+              year, month, day, hour, minute, expno
+         open (17, file = filename, status = 'unknown')
+
       endif
 
       if ( Thermodyn ) then
@@ -142,6 +150,8 @@
          do j = 0, ny+1
            write(14,*) ( etaC(i,j), i = 0, nx+1 )
            write(15,*) ( zetaC(i,j), i = 0, nx+1 )
+           write(16,*) (vair(i,j), i = 0, nx+1)
+           write(17,*) (uair(i,j), i = 0, nx+1)
          enddo
 
       endif
