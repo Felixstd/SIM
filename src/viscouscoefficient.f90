@@ -329,11 +329,19 @@ subroutine ViscousCoeff_method1(utp,vtp)
                      eta = -(mu_ij/(gamma_kt_ij))*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
                           / sqrt(eII**2d0 + smallNbr**2d0)
 
-                  else
+
+                  elseif (regularization .eq. 'capping') then
+
                      zeta = (x + cyc) * Pp(i,j) &
                         / SIGN( MAX( ABS(eI),1e-20 ), eI)
 
-                     eta = -(mu/gamma_kt)*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
+                     eta = -(mu_ij/gamma_kt_ij)*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
+                          / MAX(eII,1e-20)
+
+                  elseif (regularization .eq. 'visc_div') then 
+
+                     zeta = zetamax_ij
+                     eta = -(mu_ij/gamma_kt_ij)*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
                           / MAX(eII,1e-20)
                   
                   endif
