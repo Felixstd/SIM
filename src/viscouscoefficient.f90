@@ -302,22 +302,21 @@ subroutine ViscousCoeff_method1(utp,vtp)
                   ! Computing div 
                   eI  = dudx + dvdy 
 
-                  l = eI/(eII+smallNbr)
+                  ! l = eI/max(eII, smallNbr)
 
-               
-                  ! Computing sigI (normalized)
+                  l = (eI/(sqrt(eII**2d0 + smallNbr**2d0)))
+                  lsqr = l*l
 
-                  if (l < -1d3) then 
-                     x = 3d0*(1d0+Tens)*(-1d0 + 0.125d0*(3d0*(1d0+Tens))/(gamma_over_d_2*(l**2d0)))
+
+                  if ((gamma_over_d_ij*l)< -1d3) then 
+                     x = 3d0*(1d0+Tens)*(-1d0 + 0.25d0*(3d0*(1d0+Tens))/(gamma_over_d_2*(lsqr)))
                   else
-                     x = 2d0*gamma_over_d_2*(l**2d0) &
-                     + 2d0*gamma_over_d*l*sqrt(gamma_over_d_2*(l**2d0) + 3d0*(1d0+Tens))
-                  endif 
-
+                     x = 2d0*gamma_over_d_2*(lsqr) &
+                     + 2d0*gamma_over_d_ij*l*sqrt(gamma_over_d_2*(lsqr) + 3d0*(1d0+Tens))
+                  endif  
+                  ! print*,l,x
                   x = (x - (6d0 * (1d0+Tens)))/9d0 + Tens
 
-      
-                  ! print*, gamma_over_d
                   x = min(x, alpha_reg*Tens)
 
                   if (regularization .eq. 'smooth') then
