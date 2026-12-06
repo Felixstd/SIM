@@ -357,16 +357,29 @@ subroutine ViscousCoeff_method1(utp,vtp)
                   P(i,j) = ( Pp(i,j)*( 1d0 - repl_press )             &     
                            + zetaC(i,j) * eI * repl_press             &         
                            / SIGN(ABS(x+cyc) + smallNbr, x+cyc ) )    &                  
-                           * ( 1d0 - Tens )                                            
-                                                                         
-                      
-                  etapr = -(x-Tens) * (1d0 + x) * P(i,j)/(1-Tens)     &    
-                         * sqrt(eII**2d0 + smallNbr**2d0)   
+                            * cyc                                                                                       
+                  
+                  !--------------------------------------------------------------------------------
+                  ! This block is commented out for now because the replacement pressure will not be used
+                  ! at first to assess the model convergence. 
+                  ! etapr = -(mu_ij/gamma_kt_ij)*(x-Tens) * sqrt(1d0 + x) * P(i,j)/(1-Tens)     &    
+                  !        / sqrt(eII**2d0 + smallNbr**2d0)   
 
-                  etapr = MIN( etapr, etamaxTD )    
+                  ! if (regularization_visc .eq. 'visc_div') then 
 
-                  etaC(i,j) =  repl_press * etapr          &        
-                              + etaC(i,j) * ( 1d0 - repl_press )
+                  !    etapr = min(zetamax, etapr)
+
+                  ! else
+                  
+                  !    etapr = MIN( etapr, etamaxTD )    
+
+                  ! endif  
+
+                  ! etaC(i,j) =  repl_press * etapr          &        
+                  !             + etaC(i,j) * ( 1d0 - repl_press )
+                  !--------------------------------------------------------------------------------
+                  
+
 
               endif
                   
