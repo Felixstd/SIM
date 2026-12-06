@@ -272,8 +272,11 @@ subroutine ViscousCoeff_method1(utp,vtp)
               elseif ( rheo .eq. 2 ) then ! triangle, jfl p.1124
 
                  stop
-              elseif (rheo .eq. 4 ) then 
 
+               elseif (rheo .eq. 4 ) then 
+                  
+                  zetamax_ij = 2.5d8*Pp(i,j)
+                  ! zetamax_ij = 1d12
                   ! computing some variables 
 
                   ! Adding a small constant for numerical reasons, TBC
@@ -335,11 +338,11 @@ subroutine ViscousCoeff_method1(utp,vtp)
                   
                   endif
                   
-
-                  etamaxTD  = zetamax * min(eta  / (ABS(zeta) + smallNbr), 1d0)
-                  zetamaxTD = zetamax * min(zeta / (ABS(eta) + smallNbr), 1d0 )
-
+                  ! eta = zeta/4d0
+                  etamaxTD  = zetamax_ij * min(eta  / (ABS(zeta) + smallNbr), 1d0)
+                  zetamaxTD = zetamax_ij * min(zeta / (ABS(eta) + smallNbr), 1d0 )
                   
+
                   zetaC(i,j) = min(zeta, zetamaxTD)
                   etaC (i,j) = min( eta,  etamaxTD)
                                          
