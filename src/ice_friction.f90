@@ -8,9 +8,12 @@ subroutine micro_friction()
     include 'CB_options.h'
     include 'CB_mask.h'
     include 'CB_DynVariables.h'
+    include 'CB_const.h'
 
     integer i, j 
-    double precision deg2rad, pi 
+    double precision deg2rad, pi, smallNbr
+
+    smallNbr = 1d-20
 
     pi = 4 * datan(1d0)
 
@@ -28,9 +31,13 @@ subroutine micro_friction()
 
     elseif (friction .eq. 'muofI') then 
 
-        print*, 'Mu(I): not implemented yet'
-        
-        stop
+        do i = 1, nx
+            do j = 1, ny
+                if (maskC(i,j) .eq. 1) then
+                    phi_micro(i,j) = asin(mu_0 + (mu_inf - mu_0)/((I0/(iner_num(i,j)+smallNbr))+1))
+                endif
+            enddo
+        enddo
     endif 
 
 

@@ -88,7 +88,7 @@
       delta_c    = 10d0
       mu_0       = 0.2d0  ! quasi-static fricton coefficient 
       mu_inf     = 0.9d0  !
-      I0         = 1e-3
+      I0         = 1d-3
       gamma_kt   = 2d0*(1d0+Tens)*sqrt((1d0+Tens)/3d0)
       diam_floe  = 1d3
       cyc        = (2-Tens)/3
