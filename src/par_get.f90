@@ -90,6 +90,7 @@
       mu_inf     = 0.9d0  !
       I0         = 1e-3
       gamma_kt   = 2d0*(1d0+Tens)*sqrt((1d0+Tens)/3d0)
+      diam_floe  = 1d3
       cyc        = (2-Tens)/3
       alpha_reg  = 0.05d0
       zetamax    = 1e12
@@ -418,7 +419,7 @@ subroutine read_namelist
       namelist /phys_param_nml/ &
            Pstar, C, e_ratio, k1, k2, rhoair, rhoice, rhowater, &
            Cdair, Cdwater, f, wspeed_uniaxial, Tens, phi_prime, delta_c, mu_0, &
-           mu_inf, I0, alpha_reg, repl_press, non_normal
+           mu_inf, I0, alpha_reg,diam_floe, repl_press, non_normal
 
       filename = 'namelist'
       filenb = 10

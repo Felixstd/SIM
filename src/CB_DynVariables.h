@@ -43,7 +43,8 @@
                 sigyy     (0:nx+2,0:ny+2), &
                 phi_micro (0:nx+2,0:ny+2), &
                 delta_d   (0:nx+2,0:ny+2), &
-                dilat_coef(0:nx+2,0:ny+2)
+                dilat_coef(0:nx+2,0:ny+2), &
+                iner_num  (0:nx+2,0:ny+2)
 
 
       common/DynVariables/      &
@@ -86,7 +87,8 @@
                 sigyy,          & ! normal stress at center
                 phi_micro,      &
                 delta_d,        &
-                dilat_coef
+                dilat_coef,     &
+                iner_num
 
 
 

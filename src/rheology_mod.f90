@@ -55,6 +55,7 @@ MODULE MC_teardrop
   DOUBLE PRECISION :: mu_0, mu_inf, I0
   DOUBLE PRECISION :: gamma_kt, cyc
   DOUBLE PRECISION :: alpha_reg
+  DOUBLE PRECISION :: diam_floe
   DOUBLE PRECISION :: phi_prime
   DOUBLE PRECISION :: delta_c
   DOUBLE PRECISION :: zetamax
