@@ -38,7 +38,7 @@
          
          do i = 1, nx
             do j = 1, ny
-               print*,'here'
+               
                if (maskC(i,j) .eq. 1) then
                   Pp(i,j) = Pstar * h(i,j) * dexp(-C * ( 1d0 - A(i,j) ) )
                   Pt(i,j) = 0d0
