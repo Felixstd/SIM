@@ -162,7 +162,7 @@
                endif
 
                if (Rheology .eq. 4 ) then 
-                  
+                  call inertial_number(uice, vice)
                   call micro_friction
                   call dilatation_angle
 
@@ -232,10 +232,9 @@
                endif
 
                if (Rheology .eq. 4 ) then 
-                  
+                  call inertial_number(uice, vice)
                   call micro_friction
                   call dilatation_angle
-
                endif 
 
                if ( k .le. klinesearch ) then        ! if k .gt. klinesearch zeta,
