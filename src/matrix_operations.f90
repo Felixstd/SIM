@@ -632,6 +632,121 @@ end subroutine Funk
       return
     end subroutine MATVEC
 
+subroutine MATVEC_P (x,Ax)
+
+! Building the matrix vector product to solve the inhomogeneous Helmholtz equation
+! for the ice strength P. 
+! 
+! The equation is given by
+!              d^2P/dx^2 + d^2P/dy^2 = 1/l^2(P-P_H)
+! where P_H is Hibler parametrization. 
+!
+!
+! Assumptions and boundary conditions:
+! - channels are at least 3 grid cells wide (this can be changed in future commits)
+! - No flux of ice strength at the boundary (land) dP/dn = 0
+!
+
+      implicit none
+      
+      include 'parameter.h'
+      include 'CB_DynVariables.h'
+      include 'CB_Dyndim.h'
+      include 'CB_const.h'
+      include 'CB_mask.h'
+      include 'CB_options.h'
+      include 'CB_nonlocal.h'
+
+      integer i, j, k, peri
+
+      double precision, intent(in) :: x(ntot)
+      double precision, intent(out) :: Ax(ntot)
+      double precision Ptp(0:nx+2,0:ny+2)
+
+      call transformer_P(Ptp,x,0)
+
+      peri = Periodic_x + Periodic_y
+
+      if (peri .ne. 0) then 
+         print*, 'periodic boundary conditions not implemented for nonlocal P'
+         stop
+      endif 
+
+      !---------------
+      !Main loop
+
+      do j = 1, ny 
+         do i = 1, nx
+            
+            k = i+(j-1)*(nx)
+
+            Ax(k) = 0.0d0
+
+            if ( maskP(i,j) .eq. 0 ) goto 100
+            
+!----------------------------------------------------
+! -P/l^2*dx^2
+!----------------------------------------------------        
+            Ax(k) = Ax(k) + ONEoverl2*Ptp(i,j)
+
+
+!----------------------------------------------------   
+!     - Deltax**2 d2P/dx2
+!----------------------------------------------------   
+
+!---- normal case o o o 
+            if (maskP(i+1, j) == 1 .and. maskP(i-1, j) == 1) then 
+               Ax(k) = Ax(k) - ONEoverDx2*(Ptp(i+1,j) - 2 * Ptp(i,j) + Ptp(i-1,j))
+
+!---- land on the left x o o o 
+
+            elseif (maskP(i-1,j) == 0 .and. maskP(i+1,j) == 1) then 
+               Ax(k) = Ax(k) - ONEoverDx2*((-25d0/23d0*Ptp(i,j) + (26d0/23d0)*Ptp(i+1,j) &
+                                 - (1d0/23d0)*Ptp(i+2,j)))
+
+!---- land on the right o o o x
+            elseif (maskP(i-1,j) == 1 .and. maskP(i+1,j) == 0) then
+               Ax(k) = Ax(k) - ONEoverDx2*((-25d0/23d0*Ptp(i,j) + (26d0/23d0)*Ptp(i-1,j) &
+                                 - (1d0/23d0)*Ptp(i-2,j)))
+            endif
+
+!----------------------------------------------------   
+!     - Deltax**2 d2P/dy2
+!----------------------------------------------------  
+!---- normal case
+! o
+! o
+! o
+            if (maskP(i, j+1) == 1 .and. maskP(i, j-1) == 1) then 
+               Ax(k) = Ax(k) - ONEoverDx2*(Ptp(i,j+1) - 2 * Ptp(i,j) + Ptp(i,j-1))
+
+!---- land on the bottom 
+! o 
+! o
+! o
+! x
+            elseif (maskP(i,j-1) == 0 .and. maskP(i,j+1) == 1) then 
+               Ax(k) = Ax(k) - ONEoverDx2*((-25d0/23d0*Ptp(i,j) + (26d0/23d0)*Ptp(i,j+1) &
+                                 - (1d0/23d0)*Ptp(i,j+2)))
+
+!---- land on the top 
+! x
+! o
+! o
+! o
+            elseif (maskP(i,j-1) == 1 .and. maskP(i,j+1) == 0) then
+               Ax(k) = Ax(k) - ONEoverDx2*((-25d0/23d0*Ptp(i,j) + (26d0/23d0)*Ptp(i,j-1) &
+                                 - (1d0/23d0)*Ptp(i,j-2)))
+
+            endif
+            100  continue
+         
+         enddo
+      enddo
+
+
+end subroutine MATVEC_P
+
 
 
 
