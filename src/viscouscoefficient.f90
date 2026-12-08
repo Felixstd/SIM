@@ -91,29 +91,29 @@ end subroutine ViscousCoefficient
     
 subroutine ViscousCoeff_method1(utp,vtp)
 
-  use ellipse
-  use MC_teardrop
+   use ellipse
+   use MC_teardrop
 
-  implicit none
+   implicit none
 
-  include 'parameter.h'
-  include 'CB_DynVariables.h'
-  include 'CB_const.h'
-  include 'CB_mask.h'
-  include 'CB_options.h'
+   include 'parameter.h'
+   include 'CB_DynVariables.h'
+   include 'CB_const.h'
+   include 'CB_mask.h'
+   include 'CB_options.h'
 
-  integer i, j, rheo, peri
+   integer i, j, rheo, peri
 
-  double precision dudx, dvdy, dudy, dvdx, deno, denoT, denomin
-  double precision eII, eI, x, l, lsqr, phi_macro
-  double precision gamma_over_d, gamma_over_d_2, gamma_kt_ij, gamma_over_d_ij, mu_ij
-  double precision etamaxTD, zetamaxTD, zeta, eta, smallNbr, etapr, zetamax_ij
-  double precision utp(0:nx+2,0:ny+2), vtp(0:nx+2,0:ny+2)
+   double precision dudx, dvdy, dudy, dvdx, deno, denoT, denomin
+   double precision eII, eI, x, l, lsqr, phi_macro
+   double precision gamma_over_d, gamma_over_d_2, gamma_kt_ij, gamma_over_d_ij, mu_ij
+   double precision etamaxTD, zetamaxTD, zeta, eta, smallNbr, etapr, zetamax_ij, xpcyc
+   double precision utp(0:nx+2,0:ny+2), vtp(0:nx+2,0:ny+2)
 
-  denomin = 2d-09 ! Hibler, 1979
-  smallNbr = 1e-20
-  rheo = Rheology ! define local variable to speed up the code
-  peri = Periodic_x + Periodic_y ! =1 if we have periodic conditions
+   denomin = 2d-09 ! Hibler, 1979
+   smallNbr = 1e-20
+   rheo = Rheology ! define local variable to speed up the code
+   peri = Periodic_x + Periodic_y ! =1 if we have periodic conditions
 
 !------------------------------------------------------------------------
 !     free slip boundary condition:
@@ -121,35 +121,35 @@ subroutine ViscousCoeff_method1(utp,vtp)
 !------------------------------------------------------------------------
 
 
-  if ( BndyCond .eq. 'freeslip' ) then
+   if ( BndyCond .eq. 'freeslip' ) then
 
-     print *, 'WARNING: freeslip option not fully tested yet'
+      print *, 'WARNING: freeslip option not fully tested yet'
 
 !------------------------------------------------------------------------
 !     strain-rates calculation
 !     no-slip boundary condition :  v_normal = 0 and v_tangential = 0 
 !------------------------------------------------------------------------
 
-  elseif ( BndyCond .eq. 'noslip' ) then
+   elseif ( BndyCond .eq. 'noslip' ) then
 
 
-     do i = 0, nx+1
-        do j = 0, ny+1
+      do i = 0, nx+1
+         do j = 0, ny+1
 
-           etaC(i,j)  = 0d0
-           zetaC(i,j) = 0d0 
-           etaB(i,j)  = 0d0
- 
-        enddo
-     enddo
+            etaC(i,j)  = 0d0
+            zetaC(i,j) = 0d0 
+            etaB(i,j)  = 0d0
+
+         enddo
+      enddo
 
 
-     dudx       = 0d0
-     dvdy       = 0d0
-     dudy       = 0d0
-     dvdx       = 0d0
+      dudx       = 0d0
+      dvdy       = 0d0
+      dudy       = 0d0
+      dvdx       = 0d0
 
-     if (rheo .eq. 4) then 
+      if (rheo .eq. 4) then 
          etamaxTD        = 0d0
          zetamaxTD       = 0d0
          gamma_over_d    = 0d0
@@ -159,205 +159,209 @@ subroutine ViscousCoeff_method1(utp,vtp)
          mu_ij           = 0d0
          lsqr            = 0d0
          l               = 0d0
-     endif
+         eta             = 0d0 
+         zeta            = 0d0
+         xpcyc = 0d0
+      endif
 
 
      
-     if (peri .ne. 0) call periodicBC(utp,vtp)
+      if (peri .ne. 0) call periodicBC(utp,vtp)
      
 
-     do i = 1, nx
-        do j = 1, ny
+      do i = 1, nx
+         do j = 1, ny
 
-           if ( maskC(i,j) .eq. 1 ) then
+         if ( maskC(i,j) .eq. 1 ) then
                   
-              dudx = ( utp(i+1,j) - utp(i,j) ) / Deltax
-              dvdy = ( vtp(i,j+1) - vtp(i,j) ) / Deltax
+            dudx = ( utp(i+1,j) - utp(i,j) ) / Deltax
+            dvdy = ( vtp(i,j+1) - vtp(i,j) ) / Deltax
+               
+            if     ( maskC(i+1,j) + maskC(i-1,j) .eq. 2 ) then
                   
-              if     ( maskC(i+1,j) + maskC(i-1,j) .eq. 2 ) then
-                     
-                 dvdx = ( ( vtp(i+1,j) + vtp(i+1,j+1) ) -        &
-                      ( vtp(i-1,j) + vtp(i-1,j+1) ) ) /      &
-                      ( 4d0 * Deltax )
-                     
-              elseif ( maskC(i+1,j) - maskC(i-1,j) .eq. 1 ) then
-                     
-                 dvdx = ( 1d0 * ( vtp(i+1,j) + vtp(i+1,j+1) ) +  &
-                      3d0 * ( vtp(i,j)   + vtp(i,j+1) ) ) /  &
-                      ( 6d0 * Deltax )
-                     
-              elseif ( maskC(i+1,j) - maskC(i-1,j) .eq. -1 ) then
-                     
-                 dvdx = ( -1d0 * ( vtp(i-1,j) + vtp(i-1,j+1) ) - &
-                      3d0 * ( vtp(i,j)   + vtp(i,j+1) ) ) / &
-                      ( 6d0 * Deltax )
-                     
-              elseif ( maskC(i+1,j) + maskC(i-1,j) .eq. 0 ) then
-                     
-                 print *, 'WARNING: irregular grid cell case1', i, j
-                     
-              endif
+               dvdx = ( ( vtp(i+1,j) + vtp(i+1,j+1) ) -        &
+                     ( vtp(i-1,j) + vtp(i-1,j+1) ) ) /      &
+                     ( 4d0 * Deltax )
+                  
+            elseif ( maskC(i+1,j) - maskC(i-1,j) .eq. 1 ) then
+                  
+               dvdx = ( 1d0 * ( vtp(i+1,j) + vtp(i+1,j+1) ) +  &
+                     3d0 * ( vtp(i,j)   + vtp(i,j+1) ) ) /  &
+                     ( 6d0 * Deltax )
+                  
+            elseif ( maskC(i+1,j) - maskC(i-1,j) .eq. -1 ) then
+                  
+               dvdx = ( -1d0 * ( vtp(i-1,j) + vtp(i-1,j+1) ) - &
+                     3d0 * ( vtp(i,j)   + vtp(i,j+1) ) ) / &
+                     ( 6d0 * Deltax )
+                  
+            elseif ( maskC(i+1,j) + maskC(i-1,j) .eq. 0 ) then
+                  
+               print *, 'WARNING: irregular grid cell case1', i, j
+                  
+            endif
 
                
-              if     ( maskC(i,j+1) + maskC(i,j-1) .eq. 2 ) then
-                     
-                 dudy = ( ( utp(i,j+1) + utp(i+1,j+1) ) -        &
-                      ( utp(i,j-1) + utp(i+1,j-1) ) ) /     &
-                      ( 4d0 * Deltax )
-                     
-              elseif ( maskC(i,j+1) - maskC(i,j-1) .eq. 1 ) then
-                     
-                 dudy = ( 1d0 * ( utp(i,j+1) + utp(i+1,j+1) ) +  &
-                      3d0 * ( utp(i,j)   + utp(i+1,j) ) ) / &
-                      ( 6d0 * Deltax )
-                     
-              elseif ( maskC(i,j+1) - maskC(i,j-1) .eq. -1 ) then
-                     
-                 dudy = ( -1d0 * ( utp(i,j-1) + utp(i+1,j-1) ) - &
-                      3d0 * ( utp(i,j)   + utp(i+1,j) ) ) / &
-                      ( 6d0 * Deltax )
-                     
-              elseif ( maskC(i,j+1) + maskC(i,j-1) .eq. 0 ) then
-                     
-                 print *, 'WARNING: irregular grid cell case2',i,j
-                     
-              endif
+            if     ( maskC(i,j+1) + maskC(i,j-1) .eq. 2 ) then
+                  
+               dudy = ( ( utp(i,j+1) + utp(i+1,j+1) ) -        &
+                     ( utp(i,j-1) + utp(i+1,j-1) ) ) /     &
+                     ( 4d0 * Deltax )
+                  
+            elseif ( maskC(i,j+1) - maskC(i,j-1) .eq. 1 ) then
+                  
+               dudy = ( 1d0 * ( utp(i,j+1) + utp(i+1,j+1) ) +  &
+                     3d0 * ( utp(i,j)   + utp(i+1,j) ) ) / &
+                     ( 6d0 * Deltax )
+                  
+            elseif ( maskC(i,j+1) - maskC(i,j-1) .eq. -1 ) then
+                  
+               dudy = ( -1d0 * ( utp(i,j-1) + utp(i+1,j-1) ) - &
+                     3d0 * ( utp(i,j)   + utp(i+1,j) ) ) / &
+                     ( 6d0 * Deltax )
+                  
+            elseif ( maskC(i,j+1) + maskC(i,j-1) .eq. 0 ) then
+                  
+               print *, 'WARNING: irregular grid cell case2',i,j
+                  
+            endif
                   
 !------------------------------------------------------------------------
 !     Shear and bulk viscosity calculation at the grid center
 !------------------------------------------------------------------------
 
-              if ( rheo .eq. 1 ) then ! ellipse, jfl p.892
+            if ( rheo .eq. 1 ) then ! ellipse, jfl p.892
                      
 
-                 deno = sqrt(( dudx **2 + dvdy **2 )*(1.0d0 + ell_2) &
-                      + 2.0d0 * dudx * dvdy * (1.0d0 - ell_2) &
-                      + ell_2 * ( dvdx + dudy ) ** 2 )
+               deno = sqrt(( dudx **2 + dvdy **2 )*(1.0d0 + ell_2) &
+                     + 2.0d0 * dudx * dvdy * (1.0d0 - ell_2) &
+                     + ell_2 * ( dvdx + dudy ) ** 2 )
 
-                 if ( regularization .eq. 'tanh' ) then
+               if ( regularization .eq. 'tanh' ) then
 
-                    deno = max( deno, 1d-20 )
-                     
-                    zetaC(i,j) =  ( (Pp(i,j)+Pt(i,j))/denomin ) &
-                         *( tanh(denomin*(1/deno)))
-                         
-                    P(i,j) = ((( Pp(i,j)-Pt(i,j))/denomin ) &
-                         *tanh(denomin*(1/deno))) *deno 
-
-                 elseif ( regularization .eq. 'Kreyscher' ) then
-                        
-                    denoT = deno + denomin
-
-                    zetaC(i,j) = (Pp(i,j) + Pt(i,j))/denoT 
-                    
-                    P(i,j) = ((Pp(i,j) - Pt(i,j)) / denoT) * deno 
-
-                 elseif ( regularization .eq. 'capping' ) then
-
-                    denoT = max(deno,denomin)
-
-                    zetaC(i,j) = (Pp(i,j) + Pt(i,j)) / denoT
-
-                    P(i,j) = ((Pp(i,j) - Pt(i,j)) / denoT) * deno
-
-                 else
-                        
-                    print *, 'WRONG REGULARIZATION'
-                    stop
-                        
-                 endif
-
-                 etaC(i,j)  = zetaC(i,j) * ell_2
-                     
-              elseif ( rheo .eq. 2 ) then ! triangle, jfl p.1124
-
-                 stop
-
-               elseif (rheo .eq. 4 ) then 
+                  deno = max( deno, 1d-20 )
                   
-                  zetamax_ij = 2.5d8*Pp(i,j)
-                  ! zetamax_ij = 1d12
-                  ! computing some variables 
+                  zetaC(i,j) =  ( (Pp(i,j)+Pt(i,j))/denomin ) &
+                        *( tanh(denomin*(1/deno)))
+                        
+                  P(i,j) = ((( Pp(i,j)-Pt(i,j))/denomin ) &
+                        *tanh(denomin*(1/deno))) *deno 
 
-                  ! Adding a small constant for numerical reasons, TBC
+               elseif ( regularization .eq. 'Kreyscher' ) then
+                     
+                  denoT = deno + denomin
 
-                  if (non_normal .eq. 1) then 
+                  zetaC(i,j) = (Pp(i,j) + Pt(i,j))/denoT 
+                  
+                  P(i,j) = ((Pp(i,j) - Pt(i,j)) / denoT) * deno 
 
-                     gamma_kt_ij     = gamma_kt
-                     gamma_over_d_ij = gamma_kt/(dilat_coef(i,j)+1d-20)
-                     phi_macro       = phi_micro(i,j) + delta_d(i,j)
-                     mu_ij           = sin(phi_macro)
+               elseif ( regularization .eq. 'capping' ) then
 
-                  else
-                     gamma_kt_ij = 1d0
-                     gamma_over_d_ij = 1d0
-                     mu_ij = 1d0
+                  denoT = max(deno,denomin)
 
-                  endif 
+                  zetaC(i,j) = (Pp(i,j) + Pt(i,j)) / denoT
+
+                  P(i,j) = ((Pp(i,j) - Pt(i,j)) / denoT) * deno
+
+               else
+                     
+                  print *, 'WRONG REGULARIZATION'
+                  stop
+                     
+               endif
+
+               etaC(i,j)  = zetaC(i,j) * ell_2
+                  
+            elseif ( rheo .eq. 2 ) then ! triangle, jfl p.1124
+               print*, 'Mohr-Coulomb Rheology not implemented'
+               stop
+
+            elseif (rheo .eq. 4 ) then 
+                  
+               zetamax_ij = 2.5d8*Pp(i,j)
+               ! zetamax_ij = 1d12
+               ! computing some variables 
+
+               if (non_normal .eq. 1) then 
+
+                  gamma_kt_ij     = gamma_kt
+                  gamma_over_d_ij = gamma_kt/(dilat_coef(i,j)+1d-20)
+                  phi_macro       = phi_micro(i,j) + delta_d(i,j)
+                  mu_ij           = sin(phi_macro)
+
+               else
+                  gamma_kt_ij = 1d0
+                  gamma_over_d_ij = 1d0
+                  mu_ij = 1d0
+
+               endif 
 
                   
-                  gamma_over_d_2 = gamma_over_d_ij**2d0
+               gamma_over_d_2 = gamma_over_d_ij**2d0
 
-                  ! Computing shear 
-                  eII = sqrt(( dudx - dvdy )**2d0 &  
-                       + ( dudy + dvdx )**2d0 )
+               ! Computing shear 
+               eII = sqrt(( dudx - dvdy )**2d0 &  
+                     + ( dudy + dvdx )**2d0 )
 
-                  ! Computing div 
-                  eI  = dudx + dvdy 
+               ! Computing div 
+               eI  = dudx + dvdy 
 
-                  ! l = eI/max(eII, smallNbr)
+               ! l = eI/max(eII, smallNbr)
 
-                  l = (eI/(sqrt(eII**2d0 + smallNbr**2d0)))
-                  lsqr = l*l
+               l = (eI/(sqrt(eII**2d0 + smallNbr**2d0)))
+               lsqr = l*l
 
 
-                  if ((gamma_over_d_ij*l)< -1d3) then 
-                     x = 3d0*(1d0+Tens)*(-1d0 + 0.25d0*(3d0*(1d0+Tens))/(gamma_over_d_2*(lsqr)))
-                  else
-                     x = 2d0*gamma_over_d_2*(lsqr) &
-                     + 2d0*gamma_over_d_ij*l*sqrt(gamma_over_d_2*(lsqr) + 3d0*(1d0+Tens))
-                  endif  
+               if ((gamma_over_d_ij*l)< -1d3) then 
+                  x = 3d0*(1d0+Tens)*(-1d0 + 0.125d0*(3d0*(1d0+Tens))/(gamma_over_d_2*(lsqr)))
+               else
+                  x = 2d0*gamma_over_d_2*(lsqr) &
+                  + 2d0*gamma_over_d_ij*l*sqrt(gamma_over_d_2*(lsqr) + 3d0*(1d0+Tens))
+               endif  
+
                   ! print*,l,x
-                  x = (x - (6d0 * (1d0+Tens)))/9d0 + Tens
+               x = (x - (6d0 * (1d0+Tens)))/9d0 + Tens
 
-                  x = min(x, alpha_reg*Tens)
+               x = min(x, alpha_reg*Tens)
+
+               ! print*, x, alpha_reg*Tens
 
                   if (regularization .eq. 'smooth') then
                      zeta = (x + cyc) * Pp(i,j) &
-                        / SIGN( SQRT(eI*eI+smallNbr**2d0), eI)
+                     / SIGN( SQRT(eI*eI+smallNbr**2d0), eI)
 
-                     eta = -(mu_ij/(gamma_kt_ij))*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
-                          / sqrt(eII**2d0 + smallNbr**2d0)
+                  eta = -(mu_ij/(gamma_kt_ij))*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
+                        / sqrt(eII**2d0 + smallNbr**2d0)
 
 
-                  elseif (regularization .eq. 'capping') then
+               elseif (regularization .eq. 'capping') then
 
-                     zeta = (x + cyc) * Pp(i,j) &
-                        / SIGN( MAX( ABS(eI),1e-20 ), eI)
+                  zeta = (x + cyc) * Pp(i,j) &
+                     / SIGN( MAX( ABS(eI),1e-20 ), eI)
 
-                     eta = -(mu_ij/gamma_kt_ij)*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
-                          / MAX(eII,1e-20)
+                  eta = -(mu_ij/gamma_kt_ij)*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
+                        / MAX(eII,1e-20)
 
-                  elseif (regularization .eq. 'visc_div') then 
+               elseif (regularization .eq. 'visc_div') then 
 
-                     zeta = zetamax_ij
-                     eta = -(mu_ij/gamma_kt_ij)*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
-                          / MAX(eII,1e-20)
+                  zeta = zetamax_ij
+                  eta = -(mu_ij/gamma_kt_ij)*(x-Tens) * SQRT(1d0+x) * Pp(i,j) &
+                        / MAX(eII,1e-20)
+               
+               endif
                   
-                  endif
-                  
-                  ! eta = zeta/4d0
-                  etamaxTD  = zetamax_ij * min(eta  / (ABS(zeta) + smallNbr), 1d0)
-                  zetamaxTD = zetamax_ij * min(zeta / (ABS(eta) + smallNbr), 1d0 )
-                  
+               ! eta = zeta/4d0
+               etamaxTD  = zetamax_ij * min(eta  / (ABS(zeta) + smallNbr), 1d0)
+               zetamaxTD = zetamax_ij * min(zeta / (ABS(eta) + smallNbr), 1d0 )
+               
 
-                  zetaC(i,j) = min(zeta, zetamaxTD)
-                  etaC (i,j) = min( eta,  etamaxTD)
-                                         
-                  P(i,j) = ( Pp(i,j)*( 1d0 - repl_press )             &     
-                           + zetaC(i,j) * eI * repl_press             &         
-                           / SIGN(ABS(x+cyc) + smallNbr, x+cyc ) )    &                  
-                            * cyc                                                                                       
+               zetaC(i,j) = min(zeta, zetamaxTD)
+               etaC (i,j) = min( eta,  etamaxTD)
+                   
+               P(i,j) = ( Pp(i,j)*( 1d0 - repl_press )             &     
+                        + zetaC(i,j) * eI * repl_press             &         
+                        / SIGN(ABS(x+cyc) + smallNbr, x+cyc ) )    &                  
+                           * cyc                                                                                       
                   
                   !--------------------------------------------------------------------------------
                   ! This block is commented out for now because the replacement pressure will not be used
@@ -381,64 +385,62 @@ subroutine ViscousCoeff_method1(utp,vtp)
                   
 
 
-              endif
+            endif ! Rheo if 
                   
-           endif
+         endif !Mask if 
                
-        enddo
-     enddo
+         enddo !i loop
+         enddo !j loop
 
-     do i = 1, nx+1
+      do i = 1, nx+1
 
-        if (maskC(i,0) .eq. 1 .and. Periodic_y .eq. 0) then
-           etaC(i,1)  = 0d0
-           zetaC(i,1) = 0d0
-        endif
+         if (maskC(i,0) .eq. 1 .and. Periodic_y .eq. 0) then
+            etaC(i,1)  = 0d0
+            zetaC(i,1) = 0d0
+         endif
             
-        if (maskC(i,ny+1) .eq. 1 .and. Periodic_y .eq. 0) then
-           etaC(i,ny)  = 0d0
-           zetaC(i,ny) = 0d0
-        endif
+         if (maskC(i,ny+1) .eq. 1 .and. Periodic_y .eq. 0) then
+            etaC(i,ny)  = 0d0
+            zetaC(i,ny) = 0d0
+         endif
             
-     enddo
+      enddo
          
-     do j = 1, ny+1
+      do j = 1, ny+1
             
-        if (maskC(0,j) .eq. 1 .and. Periodic_x .eq. 0) then   
-           etaC(1,j)  = 0d0
-           zetaC(1,j) = 0d0
-        endif
+         if (maskC(0,j) .eq. 1 .and. Periodic_x .eq. 0) then   
+            etaC(1,j)  = 0d0
+            zetaC(1,j) = 0d0
+         endif
             
-        if (maskC(nx+1,j) .eq. 1 .and. Periodic_x .eq. 0) then  
-           etaC(nx,j)  = 0d0
-           zetaC(nx,j) = 0d0
-        endif
+         if (maskC(nx+1,j) .eq. 1 .and. Periodic_x .eq. 0) then  
+            etaC(nx,j)  = 0d0
+            zetaC(nx,j) = 0d0
+         endif
 
-     enddo
+      enddo
      
-     if (peri .ne. 0) call periodicBC(etaC,zetaC)
-     if (peri .ne. 0) call periodicBC(etaB,P)  !etaB = zero and is a dummy here
+      if (peri .ne. 0) call periodicBC(etaC,zetaC)
+      if (peri .ne. 0) call periodicBC(etaB,P)  !etaB = zero and is a dummy here
 !------------------------------------------------------------------------
 !     Shear and bulk viscosity calculation at the grid node
 !------------------------------------------------------------------------
          
-     do i = 1, nx+1
-        do j = 1, ny+1
+      do i = 1, nx+1
+         do j = 1, ny+1
 
-           deno = max ( maskC(i,j) + maskC(i-1,j) + maskC(i,j-1) +   &
-                maskC(i-1,j-1), 1) 
+            deno = max ( maskC(i,j) + maskC(i-1,j) + maskC(i,j-1) +   &
+                  maskC(i-1,j-1), 1) 
                
-           etaB(i,j)  = ( etaC(i,j) + etaC(i-1,j) + etaC(i,j-1) +    &
-                etaC(i-1,j-1) ) / deno
-           
-        enddo
-     enddo
+            etaB(i,j)  = ( etaC(i,j) + etaC(i-1,j) + etaC(i,j-1) +    &
+                  etaC(i-1,j-1) ) / deno
+            
+         enddo
+      enddo
          
-  endif
-  
-
+   endif ! BNDCondition if 
       
-  return
+   return
 end subroutine ViscousCoeff_method1
 
 
