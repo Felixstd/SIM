@@ -6,7 +6,7 @@
                 sinlat(0:nx+1,0:ny+1), &
                 coslat(0:nx+1,0:ny+1)
 
-      double precision relhum, Deltax2, theta_a, theta_w
+      double precision relhum, Deltax2, theta_a, theta_w, ONEoverDx2
       double precision sintheta_a, costheta_a, sintheta_w, costheta_w
       double precision Deltat, DtoverDx, rhof, Tif, Tof
       double precision emisice, emisatml,emisocn
@@ -21,6 +21,7 @@
                 Deltax2,        & ! Deltax**2
                 Deltat,         & ! time step
                 DtoverDx,       & ! Deltat / Deltax
+                ONEoverDx2,     & ! 1/Dx^2
                 theta_a,        & ! air turning angle
                 theta_w,        & ! water turning angle
                 sintheta_a,     & ! sin (theta_a)

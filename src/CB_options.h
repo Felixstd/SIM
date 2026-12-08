@@ -11,6 +11,7 @@
                 RampupForcing,  &
                 ideal,          &
                 runoff,         &
+                nonlocalP,      &
                 post_def,       &
                 water_bands,    &
                 ice_bands
@@ -58,6 +59,7 @@
                 IMEX,           & ! 0: standard (splitting in time), 1 and 2: IMEX
                 BDF,            & ! 0: standard, 1: Backward diff formula (2nd order)
                 visc_method,    & ! choice of calc of visc coeff
+                nonlocalP,      & ! solve the inhomogeneous Helmholtz equation for P (true or false)
                 startdate,      & ! starting date
                 enddate,        & ! end date
                 post_def,       & ! posting invariants 
