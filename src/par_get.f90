@@ -40,6 +40,7 @@
       include 'CB_ThermoVariables.h'
       include 'CB_buoys.h'
       include 'CB_bathymetry.h'
+      include 'CB_nonlocal.h'
 
       double precision f, Clat_ia, Clat_oa 
       double precision Csens_ia, Csens_oa, Csens_oi
@@ -99,6 +100,11 @@
       friction   = 'constant'
       dilatation = 'constant'
       regularization_visc = 'tanh'
+
+! nonlocal ice strength 
+      nonlocalP = .false.
+      l_nl      = 10e3
+      ONEoverl2 = (1d0/(l_nl**2d0))
 
 !------------------------------------------------------------------------
 !     set run parameters (dynamic - thermodynamic - options - domain)
@@ -195,7 +201,9 @@
          STOP
       endif
       
-      Deltax2 = Deltax**2d0   
+      Deltax2   = Deltax**2d0   
+      ONEoverDx2= 1d0/Deltax2
+      Dxoverl2  = Deltax2/(l_nl**(2d0))
 
 !------------------------------------------------------------------------
 !     Numerical parameters
@@ -396,6 +404,7 @@ subroutine read_namelist
       include 'CB_options.h'
       include 'CB_const.h'
       include 'CB_Dyndim.h'
+      include 'CB_nonlocal.h'
       
       integer :: nml_error, filenb
       double precision :: e_ratio
@@ -410,7 +419,7 @@ subroutine read_namelist
            adv_scheme, AirTemp, OcnTemp, Wind, RampupWind,      &
            RampupForcing, Current, Periodic_x, Periodic_y,      &
            ideal, Rheology, IMEX, BDF, visc_method, solver,            &
-           BasalStress, friction, dilatation, post_def, regularization_visc,& 
+           BasalStress, nonlocalP, friction, dilatation, post_def, regularization_visc,& 
            water_bands, ice_bands
 
       namelist /numerical_param_nml/ &
@@ -419,7 +428,7 @@ subroutine read_namelist
       namelist /phys_param_nml/ &
            Pstar, C, e_ratio, k1, k2, rhoair, rhoice, rhowater, &
            Cdair, Cdwater, f, wspeed_uniaxial, Tens, phi_prime, delta_c, mu_0, &
-           mu_inf, I0, alpha_reg,diam_floe, repl_press, non_normal
+           mu_inf, I0, alpha_reg,diam_floe, repl_press, non_normal, l_nl
 
       filename = 'namelist'
       filenb = 10
@@ -465,6 +474,8 @@ subroutine read_namelist
       rhof       =  rhoice * f
       gamma_kt   =  2d0*(1d0+Tens)*sqrt((1d0+Tens)/3d0)
       cyc        = (2-Tens)/3
+      Dxoverl2 = Deltax2/(l_nl**(2d0))
+      ONEoverl2 = 1d0/(l_nl**(2d0))
 
       end subroutine read_namelist
 
