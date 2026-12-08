@@ -383,3 +383,40 @@
 
       return
     end subroutine bvect_ind
+
+    subroutine bvect_P
+
+!---------------------------------------------------------------------------
+! Computes the right hand side of the inhomogeneous Helmholtz equation
+! -d^2P/dx^2 + d^2P/dy^2 + 1/l^2 P = 1/l^2P_H
+! The system that is solved by FGMRES is:
+!                             Ax = b
+! And the b vector corresponds to -1/l^2P_H
+!---------------------------------------------------------------------------
+      
+      implicit none
+
+      include 'parameter.h'
+      include 'CB_DynVariables.h'
+      include 'CB_const.h'
+      include 'CB_nonlocal.h'
+      include 'CB_options.h'
+
+
+      integer i, j, rheo
+
+      rheo = rheology
+
+      do j = 1, ny
+         do i = 1, nx
+            if (rheo .eq. 1) then 
+               rhs_P(i,j) = ONEoverl2*(2d0*Pp(i,j))
+
+            else 
+               rhs_P(i,j) = ONEoverl2*(Pp(i,j))
+            endif
+
+         enddo 
+      enddo
+
+   end subroutine bvect_P
