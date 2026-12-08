@@ -44,6 +44,7 @@
       include 'CB_const.h'
       include 'CB_buoys.h'
       include 'CB_ThermoVariables.h'
+      include 'CB_mask.h'
       
       TYPE(datetime_type), INTENT(in) :: date
 
@@ -52,7 +53,7 @@
       integer, intent(in) :: tstep, expno
       integer ::  year    ! current year
 
-      integer :: k, tot_its, peri, kd
+      integer :: k, tot_its, peri, kd, i,j
       integer, save :: sumtot_its, nbfail
 
       double precision :: h2sec = 3.6d03            ! [sec] / [hour]
@@ -60,6 +61,8 @@
       double precision :: uk2(0:nx+2,0:ny+2), vk2(0:nx+2,0:ny+2)
       double precision :: ul(0:nx+2,0:ny+2), vl(0:nx+2,0:ny+2)
       double precision :: dummy(0:nx+2,0:ny+2)
+      double precision :: P_nl(0:nx+2, 0:ny+2)
+
 
       double precision :: res, resk_1, time1, time2, timecrap
 
@@ -103,7 +106,51 @@
 !------- Calc ice strength and part of b vector if IMEX=0 -----------------
 
          if ( IMEX .eq. 0 ) then
-            if (Rheology .ne. 3) call Ice_strength()
+            if (Rheology .ne. 3) then
+               call Ice_strength()
+               if (nonlocalP) then
+                  P_nl = 0d0
+                  call nonlocal_icestrength(P_nl)
+
+                  if (rheology .ne. 4) then
+                     Pp = P_nl/2d0
+                  else
+                     Pp = P_nl
+                  endif
+
+                  if (Periodic_y .eq. 0) then
+                  do i = 0, nx+1
+
+                     if (maskC(i,0) .eq. 1) then             
+                        Pp(i,1)  = 0d0
+                        Pt(i,1)  = 0d0 
+                     endif
+
+                     if (maskC(i,ny+1) .eq. 1) then             
+                        Pp(i,ny)  = 0d0
+                        Pt(i,ny)  = 0d0
+                     endif
+         
+                  enddo
+                  endif            
+	  
+                  if (Periodic_x .eq. 0) then
+                  do j = 0, ny+1
+
+                     if (maskC(0,j) .eq. 1) then             
+                     Pp(1,j)  = 0d0
+                     Pt(1,j)  = 0d0 
+                     endif
+
+                     if (maskC(nx+1,j) .eq. 1) then             
+                     Pp(nx,j)   = 0d0  
+                     Pt(nx,j)   = 0d0 
+                     endif           
+
+                  enddo
+                  endif
+               endif
+            endif
             if (solver .le. 2) then ! Picard or JFNK
                call bvect_ind ! function of h ( not directly f(u) )
             endif
