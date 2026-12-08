@@ -55,3 +55,43 @@
 
       return
       end
+
+
+subroutine transformer_P(xP, x, kase)
+
+      implicit none
+
+      include 'parameter.h'
+
+      integer i, j, kase
+      double precision xP(0:nx+2,0:ny+2),x(ntot)
+
+!     kase = 1  : matrix --> vector
+!     kase = 0  : vector --> matrix
+
+
+      if (kase .eq. 1) then
+
+         do j = 1, ny
+            do i = 1, nx
+
+               x(i+(j-1)*(nx)) = xP(i,j)
+
+            enddo
+         enddo
+
+      elseif (kase .eq. 0) then
+
+         do j = 1, ny
+            do i = 1, nx+1
+
+               xP(i,j) =  x(i+(j-1)*(nx))
+
+            enddo
+         enddo
+
+      endif
+
+      return
+
+end subroutine transformer_P
