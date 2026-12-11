@@ -70,5 +70,8 @@ config.log
 
 .nsf*
 
+#forcing
+forcing/*
+
 
 
