@@ -41,13 +41,17 @@ output_postfiles
 
 ### SCons ###
 build/
+SConstruct
 
 # Namelist
 namelistSIM
-namelist
+namelist*
+namelists/*
 
 #input files
-input
+input*
+inputfiles/*
+
 
 # Bin
 bin/*
@@ -71,7 +75,7 @@ config.log
 .nsf*
 
 #forcing
-forcing/*
+forcing
 
 
 
