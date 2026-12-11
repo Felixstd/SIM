@@ -72,7 +72,7 @@ config.log
 #python files
 *.pyc
 
-.nsf*
+.nfs*
 
 #forcing
 forcing
